@@ -120,6 +120,50 @@ const PYTHON_LESSON_GUIDE = {
   19:{build:"Create a safe Git checkpoint for the tested CLI without committing .venv or personal data.",resources:[["Git: first-time setup and basic workflow","https://git-scm.com/docs/gittutorial"],["VS Code: source control","https://code.visualstudio.com/docs/sourcecontrol/overview"]]},
   20:{build:"Finish a tested, modular Finance CLI and explain how input becomes validated, saved data.",resources:[["The Python tutorial","https://docs.python.org/3/tutorial/index.html"],["Python standard library reference","https://docs.python.org/3/library/index.html"]]}
 };
+const PYTHON_BUILD_STEPS = {
+  1:["Create the lifeos_finance project folder","Create main.py inside the folder","Run main.py from the VS Code terminal"],
+  2:["Add description and amount variables to main.py","Represent money using integer cents","Print the values and verify their types"],
+  3:["Add sample income and expense amounts","Calculate the balance in cents","Check zero, exact-budget and over-budget cases"],
+  4:["Ask for a transaction type and amount","Reject blank descriptions and invalid amounts","Show a clear validation message"],
+  5:["Add an Add, List, Summary and Exit menu","Keep the menu running until Exit is chosen","Try each menu option from the terminal"],
+  6:["Store transactions in a list","Add and remove a transaction","Display the newest three transactions"],
+  7:["Represent each transaction with named fields","Read optional category values safely","Keep expense categories unique"],
+  8:["Create add_transaction()","Create calculate_balance()","Call each function with more than one example"],
+  9:["Pass the transaction list into functions","Add a default transaction category","Test the functions without global state"],
+  10:["Reject descriptions containing only spaces","Format transaction rows with readable currency","Store transaction dates in YYYY-MM-DD format"],
+  11:["Create a data folder with pathlib","Export and import sample transactions as CSV","Handle a missing CSV file with a useful message"],
+  12:["Save transactions to transactions.json","Load saved transactions when the CLI starts","Restart the CLI and confirm saved data returns"],
+  13:["Handle invalid amount input with ValueError","Handle missing or unreadable saved data","Show errors without silently substituting fake data"],
+  14:["Define a Transaction dataclass","Create and inspect two transaction objects","Convert a transaction to and from a JSON-ready dictionary"],
+  15:["Create a FinanceManager class","Move balance calculation into the manager","Reject invalid transaction records"],
+  16:["Create models.py, finance.py and main.py","Create and activate a project virtual environment","Run the app through its selected interpreter"],
+  17:["Filter expenses by category","Sort transactions newest-first","Add a readable category spending report"],
+  18:["Test balance and transaction validation","Test empty data and JSON persistence","Run pytest and fix any failing cases"],
+  19:["Initialize Git in the finance project","Ignore .venv and private transaction data","Commit a working milestone and inspect the diff"],
+  20:["Connect transaction entry, summaries and persistence","Run the full test suite","Explain how input becomes validated, saved data"]
+};
+function syncPythonBuildTasks(){
+  state.projectTasks=Array.isArray(state.projectTasks)?state.projectTasks:[];
+  state.lessons.filter(lesson=>lesson.track==="python"&&PYTHON_BUILD_STEPS[lesson.order]).forEach(lesson=>{
+    let task=state.projectTasks.find(item=>item.linkedLessonId===lesson.id);
+    const legacyDone=!!task&&!task.source&&task.status==="Done"&&!Array.isArray(task.buildSteps);
+    if(!task){
+      task={id:`build-${lesson.id}`,name:`Python ${lesson.order}: ${lesson.title}`,module:"Finance",linkedLessonId:lesson.id,source:"learning",status:"To do",buildSteps:[]};
+      state.projectTasks.push(task);
+    }
+    task.name=`Python ${lesson.order}: ${lesson.title}`;
+    task.module="Finance";
+    task.source="learning";
+    task.status=lesson.status==="completed"?"Done":"To do";
+    task.learningCompletedAt=lesson.status==="completed"?(lesson.completedAt||todayISO()):null;
+    const savedSteps=Array.isArray(task.buildSteps)?task.buildSteps.filter(step=>step&&typeof step==="object"):[];
+    task.buildSteps=PYTHON_BUILD_STEPS[lesson.order].map((name,index)=>{
+      const id=`step-${lesson.order}-${index+1}`;
+      const saved=savedSteps.find(step=>step.id===id);
+      return {id,name,done:saved?!!saved.done:legacyDone};
+    });
+  });
+}
 const PROJECT_MODULES = [
   ["Finance manager","Transactions, accounts, categories, budgets and reports."],
   ["Savings & rewards","Goals, milestones, reward rules and progress."],
@@ -153,6 +197,7 @@ try{state=JSON.parse(localStorage.getItem(STORAGE_KEY))||freshState();}catch{sta
 if(!state.lessons?.length) state=freshState();
 function normalizeState(){
   state.calendarBreaks=Array.isArray(state.calendarBreaks)?state.calendarBreaks:[];
+  state.projectTasks=Array.isArray(state.projectTasks)?state.projectTasks:[];
   state.settings=state.settings||{};
   if(!state.settings.pythonTargetDate)state.settings.pythonTargetDate=addDays(todayISO(),7);
   const learningDays=Array.isArray(state.settings.learningDays)?[...new Set(state.settings.learningDays.filter(day=>Number.isInteger(day)&&day>=0&&day<=6))]:[];
@@ -168,11 +213,13 @@ function normalizeState(){
     }
     Object.assign(lesson,PYTHON_LESSON_GUIDE[lesson.order]);
   });
+  syncPythonBuildTasks();
 }
 normalizeState();
 let cloudConfig;
 try{cloudConfig=JSON.parse(localStorage.getItem(CLOUD_CONFIG_KEY))||null;}catch{cloudConfig=null;}
 function save(){
+  syncPythonBuildTasks();
   localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
   localStorage.setItem(LOCAL_UPDATED_KEY,new Date().toISOString());
   renderAll();
@@ -181,6 +228,21 @@ function save(){
 }
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600);}
 function trackName(id){return TRACKS.find(t=>t.id===id)?.name||id;}
+function getBuildProgressData(){
+  const linked=state.projectTasks.filter(task=>task.source==="learning"&&task.linkedLessonId);
+  const custom=state.projectTasks.filter(task=>task.source!=="learning");
+  const buildSteps=linked.flatMap(task=>task.buildSteps||[]);
+  const completedSteps=buildSteps.filter(step=>step.done).length;
+  const completedCustom=custom.filter(task=>task.status==="Done").length;
+  const totalImplementation=buildSteps.length+custom.length;
+  const completedImplementation=completedSteps+completedCustom;
+  const lessonsCompleted=linked.filter(task=>task.status==="Done").length;
+  const learningCredit=lessonsCompleted*0.1;
+  const maxLearningCredit=linked.length*0.1;
+  const implementationCredit=totalImplementation?completedImplementation/totalImplementation*(100-maxLearningCredit):0;
+  const percent=Math.min(100,Math.round((learningCredit+implementationCredit)*10)/10);
+  return {percent,lessonsCompleted,completedSteps,totalSteps:buildSteps.length,remainingSteps:buildSteps.length-completedSteps,custom,totalImplementation,completedImplementation,remainingImplementation:totalImplementation-completedImplementation};
+}
 function getBacklog(){return state.lessons.filter(l=>l.status!=="completed"&&l.scheduled<todayISO());}
 function nextLesson(){return state.lessons.filter(l=>l.status!=="completed").sort((a,b)=>a.scheduled.localeCompare(b.scheduled)||a.order-b.order)[0];}
 function isPlannedBreak(date){return state.calendarBreaks.some(item=>date>=item.start&&date<=item.end);}
@@ -372,7 +434,7 @@ function statusLabel(s){return ({pending:"Pending",in_progress:"In progress",com
 function setView(view){
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="view-"+view));
   document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
-  $("breadcrumbTitle").textContent=({overview:"Overview",roadmap:"Learning path",project:"LifeOS build progress",settings:"Settings"})[view]||"Overview";
+  $("breadcrumbTitle").textContent=({overview:"Overview",roadmap:"Learning path",project:"LifeOS Builder",settings:"Settings"})[view]||"Overview";
   $("sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
@@ -384,19 +446,17 @@ function renderOverview(){
   $("statCompleted").textContent=completed.length;
   $("statHours").textContent=(minutes/60).toFixed(1);
   $("statBacklog").textContent=getBacklog().length;
-  const projectTotal=state.projectTasks.length;
-  const projectDone=state.projectTasks.filter(t=>t.status==="Done").length;
-  const projectInProgress=state.projectTasks.filter(t=>t.status==="In progress").length;
-  const projectRemaining=state.projectTasks.filter(t=>t.status==="To do").length;
-  const projectPercent=projectTotal?Math.round(projectDone/projectTotal*100):0;
-  $("statBuildProgress").textContent=projectPercent+"%";
-  $("statBuildTasks").textContent=projectTotal?`${projectDone} of ${projectTotal} implementation tasks done`:"Add tasks as you build LifeOS";
-  $("buildProgressPercent").textContent=projectPercent+"%";
-  $("buildSummaryDescription").textContent=projectTotal?`${projectDone} of ${projectTotal} LifeOS tasks complete.`:"Add implementation tasks as you build the real LifeOS app.";
+  const buildProgress=getBuildProgressData();
+  const projectPercent=buildProgress.percent;
+  const percentLabel=Number.isInteger(projectPercent)?`${projectPercent}%`:`${projectPercent.toFixed(1)}%`;
+  $("statBuildProgress").textContent=percentLabel;
+  $("statBuildTasks").textContent=`${buildProgress.completedSteps} of ${buildProgress.totalSteps} coding steps done · ${buildProgress.lessonsCompleted} Python lessons complete`;
+  $("buildProgressPercent").textContent=percentLabel;
+  $("buildSummaryDescription").textContent=`${buildProgress.completedSteps} of ${buildProgress.totalSteps} coding steps done · ${buildProgress.lessonsCompleted} Python lessons learned.`;
   $("buildProgressBar").style.width=projectPercent+"%";
-  $("buildTasksDone").textContent=projectDone;
-  $("buildTasksInProgress").textContent=projectInProgress;
-  $("buildTasksRemaining").textContent=projectRemaining;
+  $("buildTasksDone").textContent=buildProgress.lessonsCompleted;
+  $("buildTasksInProgress").textContent=buildProgress.completedImplementation;
+  $("buildTasksRemaining").textContent=buildProgress.remainingImplementation;
   const next=nextLesson();
   $("focusTitle").textContent=next?next.title:"All current lessons completed";
   $("focusDescription").textContent=next?next.description:"You have completed the current learning path. Review a lesson or add the next learning stage.";
@@ -456,8 +516,40 @@ function renderRoadmap(){
 }
 function renderProject(){
   const moduleForTask=module=>({"Finance":"Finance manager","Shopping":"Smart shopping"})[module]||module;
-  $("projectModules").innerHTML=PROJECT_MODULES.map((m,i)=>{const tasks=state.projectTasks.filter(t=>moduleForTask(t.module)===m[0]),done=tasks.filter(t=>t.status==="Done").length,pct=tasks.length?Math.round(done/tasks.length*100):0;return `<div class="module-card"><span class="topic-icon">${["₹","◎","◇","✧","☷","▤","▧","⚙"][i]}</span><strong>${m[0]}</strong><p>${m[1]}</p><div class="module-progress"><span style="width:${pct}%"></span></div><small class="muted">${done}/${tasks.length} tasks done</small></div>`}).join("");
-  $("projectTaskList").innerHTML=state.projectTasks.length?state.projectTasks.map(t=>`<div class="table-row"><div><strong>${escapeHTML(t.name)}</strong><small>${escapeHTML(moduleForTask(t.module))}</small></div><div class="row-actions"><select class="mini-select" data-project-status="${t.id}"><option ${t.status==="To do"?"selected":""}>To do</option><option ${t.status==="In progress"?"selected":""}>In progress</option><option ${t.status==="Done"?"selected":""}>Done</option></select><button class="mini-button" data-delete-project="${t.id}">Delete</button></div></div>`).join(""):`<div class="empty-state">Add the first task for a feature you are implementing in LifeOS AI.</div>`;
+  const linked=state.projectTasks.filter(task=>task.source==="learning").sort((a,b)=>(state.lessons.find(lesson=>lesson.id===a.linkedLessonId)?.order||0)-(state.lessons.find(lesson=>lesson.id===b.linkedLessonId)?.order||0));
+  const custom=state.projectTasks.filter(task=>task.source!=="learning");
+  $("projectModules").innerHTML=PROJECT_MODULES.map((module,index)=>{
+    const tasks=state.projectTasks.filter(task=>moduleForTask(task.module)===module[0]);
+    const linkedTasks=tasks.filter(task=>task.source==="learning");
+    const customTasks=tasks.filter(task=>task.source!=="learning");
+    const steps=linkedTasks.flatMap(task=>task.buildSteps||[]);
+    const completeSteps=steps.filter(step=>step.done).length;
+    const customDone=customTasks.filter(task=>task.status==="Done").length;
+    const total=steps.length+customTasks.length;
+    const done=completeSteps+customDone;
+    const percent=total?Math.round(done/total*100):0;
+    const detail=linkedTasks.length?`${linkedTasks.filter(task=>task.status==="Done").length}/${linkedTasks.length} lessons learned · ${completeSteps}/${steps.length} coding steps done`:`${customDone}/${customTasks.length} tasks done`;
+    return `<div class="module-card"><span class="topic-icon">${["₹","◎","◇","✧","☷","▤","▧","⚙"][index]}</span><strong>${escapeHTML(module[0])}</strong><p>${escapeHTML(module[1])}</p><div class="module-progress"><span style="width:${percent}%"></span></div><small class="muted">${detail}</small></div>`;
+  }).join("");
+  const linkedCards=linked.map(task=>{
+    const lesson=state.lessons.find(item=>item.id===task.linkedLessonId);
+    if(!lesson)return "";
+    const steps=task.buildSteps||[];
+    const done=steps.filter(step=>step.done).length;
+    const unlocked=task.status==="Done";
+    const stepRows=steps.map(step=>`<label class="build-step ${step.done?"complete":""}"><input type="checkbox" data-build-task="${escapeHTML(task.id)}" data-build-step="${escapeHTML(step.id)}" ${step.done?"checked":""} ${unlocked?"":"disabled"}><span>${escapeHTML(step.name)}</span></label>`).join("");
+    return `<article class="linked-build-task"><div class="linked-build-heading"><div><div class="eyebrow">${unlocked?"LEARNING COMPLETE · BUILD UNLOCKED":"LEARNING FIRST · BUILD LOCKED"}</div><h3>${escapeHTML(task.name)}</h3><p>${escapeHTML(lesson.build||"Apply this lesson to the LifeOS project.")}</p></div><span class="status-pill ${unlocked?"build-unlocked":"neutral"}">${unlocked?"Learning done":"Lesson pending"}</span></div><div class="linked-build-progress"><span>${done}/${steps.length} coding steps done</span><div class="module-progress"><span style="width:${steps.length?Math.round(done/steps.length*100):0}%"></span></div></div>${!unlocked?`<button class="mini-button build-lesson-button" data-open-build-lesson="${escapeHTML(lesson.id)}">Open lesson to unlock</button>`:""}<div class="build-step-list">${stepRows}</div></article>`;
+  }).join("");
+  const customRows=custom.map(task=>`<div class="table-row"><div><strong>${escapeHTML(task.name)}</strong><small>${escapeHTML(moduleForTask(task.module))} · Custom task</small></div><div class="row-actions"><select class="mini-select" data-project-status="${escapeHTML(task.id)}"><option ${task.status==="To do"?"selected":""}>To do</option><option ${task.status==="In progress"?"selected":""}>In progress</option><option ${task.status==="Done"?"selected":""}>Done</option></select><button class="mini-button" data-delete-project="${escapeHTML(task.id)}">Delete</button></div></div>`).join("");
+  $("projectTaskList").innerHTML=`<div class="linked-build-list">${linkedCards}</div>${customRows?`<div class="custom-project-tasks"><h3>Other project tasks</h3>${customRows}</div>`:""}`;
+  document.querySelectorAll("[data-build-task]").forEach(input=>input.addEventListener("change",()=>{
+    const task=state.projectTasks.find(item=>item.id===input.dataset.buildTask);
+    const step=task?.buildSteps?.find(item=>item.id===input.dataset.buildStep);
+    if(!task||task.status!=="Done"||!step){toast("Complete the linked lesson before updating its build steps.");return;}
+    step.done=input.checked;save();
+    toast(input.checked?"Build step marked done.":"Build step reopened.");
+  }));
+  document.querySelectorAll("[data-open-build-lesson]").forEach(button=>button.addEventListener("click",()=>openLesson(button.dataset.openBuildLesson)));
   document.querySelectorAll("[data-project-status]").forEach(s=>s.addEventListener("change",()=>{const t=state.projectTasks.find(x=>x.id===s.dataset.projectStatus);if(t)t.status=s.value;save();}));
   document.querySelectorAll("[data-delete-project]").forEach(b=>b.addEventListener("click",()=>{state.projectTasks=state.projectTasks.filter(t=>t.id!==b.dataset.deleteProject);save();}));
 }
@@ -469,8 +561,7 @@ function openLesson(id){
   $("dialogChecklist").innerHTML="<ul>"+lesson.checks.map(item=>`<li>${escapeHTML(item)}</li>`).join("")+"</ul>";
   $("dialogResources").innerHTML=(lesson.resources||[]).map(([label,url])=>`<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)} ↗</a>`).join("")||"<span class=\"muted\">Study links for this stage will be added as you reach it.</span>";
   $("dialogBuildStep").textContent=lesson.build||"Apply this concept to the LifeOS project and record the smallest useful feature.";
-  $("addBuildMilestone").disabled=!lesson.build||lesson.status!=="completed";
-  $("addBuildMilestone").textContent=state.projectTasks.some(task=>task.linkedLessonId===lesson.id)?"Milestone is in build tracker":lesson.status==="completed"?"Add milestone to build tracker":"Complete the lesson to unlock";
+  $("dialogBuildAvailability").textContent=lesson.status==="completed"?"Lesson complete — its linked coding steps are now unlocked in LifeOS Builder.":"Complete this lesson to unlock its linked coding steps in LifeOS Builder.";
   $("sessionNote").value=lesson.note||"";$("sessionMinutes").value=lesson.minutes||60;
   $("sessionStatus").value=lesson.status==="missed"?"missed":lesson.status==="completed"?"completed":lesson.status==="in_progress"?"in_progress":"completed";
   $("lessonDialog").showModal();
@@ -481,15 +572,6 @@ $("focusSkip").addEventListener("click",()=>{const n=nextLesson();if(!n)return;n
 $("saveSession").addEventListener("click",e=>{e.preventDefault();const l=state.lessons.find(x=>x.id===activeLessonId);if(!l)return;l.note=$("sessionNote").value.trim();l.minutes=Number($("sessionMinutes").value)||0;l.status=$("sessionStatus").value;if(l.status==="completed"){l.completedAt=todayISO();state.activity.unshift({title:l.title,detail:`Completed · ${l.minutes} minutes`,date:todayISO()});}else if(l.status==="missed"){l.scheduled=nextUnoccupiedLearningDate(addDays(todayISO(),1),l.id);l.minutes=0;}else{l.scheduled=todayISO();}rescheduleBacklog();$("lessonDialog").close();save();toast("Learning session saved.");});
 $("dialogMove").addEventListener("click",()=>{const l=state.lessons.find(x=>x.id===activeLessonId);if(!l)return;l.scheduled=nextUnoccupiedLearningDate(addDays(todayISO(),1),l.id);l.status="pending";rescheduleBacklog();$("lessonDialog").close();save();toast("Lesson moved. Your completed work stays untouched.");});
 $("projectForm").addEventListener("submit",e=>{e.preventDefault();state.projectTasks.push({id:uid(),name:$("projectTaskName").value.trim(),module:$("projectTaskModule").value,status:$("projectTaskStatus").value});e.target.reset();save();toast("Project task added.");});
-$("addBuildMilestone").addEventListener("click",()=>{
-  const lesson=state.lessons.find(item=>item.id===activeLessonId);
-  if(!lesson?.build)return;
-  if(lesson.status!=="completed"){toast("Complete the lesson before adding its build milestone.");return;}
-  const existing=state.projectTasks.find(task=>task.linkedLessonId===lesson.id);
-  if(existing){toast("This learning milestone is already on your build tracker.");return;}
-  state.projectTasks.push({id:uid(),linkedLessonId:lesson.id,name:`Python ${lesson.order}: ${lesson.title} — ${lesson.build}`,module:"Finance",status:"To do"});
-  save();$("addBuildMilestone").textContent="Milestone is in build tracker";toast("Learning milestone added to LifeOS build tracker.");
-});
 function saveReminder(){state.settings.reminderTime=$("reminderTime").value||"21:00";save();toast("Reminder preference saved.");if(state.settings.emailReminders)syncGmailReminderFromDashboard();}
 $("saveReminder").addEventListener("click",saveReminder);
 function syncGmailReminderFromDashboard(){

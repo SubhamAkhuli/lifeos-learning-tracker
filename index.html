@@ -21,7 +21,7 @@
       <nav class="nav">
         <button class="nav-item active" data-view="overview"><span>◫</span> Overview</button>
         <button class="nav-item" data-view="roadmap"><span>▤</span> Learning path</button>
-        <button class="nav-item" data-view="project"><span>▣</span> LifeOS build progress</button>
+        <button class="nav-item" data-view="project"><span>▣</span> LifeOS Builder</button>
         <button class="nav-item" data-view="settings"><span>⚙</span> Settings</button>
       </nav>
       <div class="sidebar-bottom">
@@ -57,13 +57,13 @@
           <article class="stat-card"><div class="stat-top"><span>Completed sessions</span><span class="stat-icon mint">✓</span></div><strong id="statCompleted">0</strong><small>Across all learning tracks</small></article>
           <article class="stat-card"><div class="stat-top"><span>Study hours</span><span class="stat-icon blue">◷</span></div><strong id="statHours">0.0</strong><small>Time you have invested</small></article>
           <article class="stat-card"><div class="stat-top"><span>Current backlog</span><span class="stat-icon amber">↻</span></div><strong id="statBacklog">0</strong><small>Lessons waiting to be rescheduled</small></article>
-          <article class="stat-card"><div class="stat-top"><span>LifeOS build progress</span><span class="stat-icon violet">▣</span></div><strong id="statBuildProgress">0%</strong><small id="statBuildTasks">Add tasks as you build LifeOS</small></article>
+          <article class="stat-card"><div class="stat-top"><span>LifeOS Builder progress</span><span class="stat-icon violet">▣</span></div><strong id="statBuildProgress">0%</strong><small id="statBuildTasks">Complete a Python lesson to unlock its build steps</small></article>
         </div>
 
         <article class="panel build-summary">
           <div class="panel-heading">
-            <div><div class="eyebrow">LEARN IT, BUILD IT</div><h2>LifeOS AI implementation progress</h2></div>
-            <button class="text-button" data-goto="project">Open build tracker ↗</button>
+            <div><div class="eyebrow">LEARN IT, BUILD IT</div><h2>LifeOS Builder progress</h2></div>
+            <button class="text-button" data-goto="project">Open LifeOS Builder ↗</button>
           </div>
           <div class="build-summary-content">
             <div class="build-progress-block">
@@ -71,9 +71,9 @@
               <div class="build-progress-track"><span id="buildProgressBar"></span></div>
             </div>
             <div class="build-counts">
-              <div><strong id="buildTasksDone">0</strong><span>Done</span></div>
-              <div><strong id="buildTasksInProgress">0</strong><span>In progress</span></div>
-              <div><strong id="buildTasksRemaining">0</strong><span>To do</span></div>
+              <div><strong id="buildTasksDone">0</strong><span>Lessons complete</span></div>
+              <div><strong id="buildTasksInProgress">0</strong><span>Build items done</span></div>
+              <div><strong id="buildTasksRemaining">0</strong><span>Build items left</span></div>
             </div>
           </div>
         </article>
@@ -128,11 +128,11 @@
       </section>
 
       <section class="page" id="view-project">
-        <div class="page-heading"><div><div class="eyebrow">APPLY WHAT YOU HAVE LEARNED</div><h1>LifeOS build progress</h1><p class="subhead">Learn the concept first. When a lesson is complete, add its linked implementation milestone here and build it with your new skill.</p></div></div>
+        <div class="page-heading"><div><div class="eyebrow">APPLY WHAT YOU HAVE LEARNED</div><h1>LifeOS Builder</h1><p class="subhead">Python learning milestones link to real implementation steps. Completing a lesson automatically marks its learning milestone complete and unlocks its coding checklist.</p></div></div>
         <div class="project-banner"><div><span class="eyebrow">MAIN PORTFOLIO PROJECT</span><h2>LifeOS AI</h2><p>A personal finance, productivity, learning and document assistant powered by applied AI.</p></div><div class="project-orb">✧</div></div>
         <div id="projectModules" class="module-grid"></div>
         <article class="panel form-panel"><h2>Add a project task</h2><form id="projectForm" class="form-grid"><label class="wide">Task<input id="projectTaskName" required placeholder="e.g. Create transaction model and validation"></label><label>Module<select id="projectTaskModule"><option>Finance</option><option>Savings & rewards</option><option>Shopping</option><option>AI assistant</option><option>Tasks & reminders</option><option>Learning manager</option><option>Document assistant</option><option>Engineering</option></select></label><label>Status<select id="projectTaskStatus"><option>To do</option><option>In progress</option><option>Done</option></select></label><button class="primary-button" type="submit">Add project task</button></form></article>
-        <article class="panel"><div class="panel-heading"><h2>LifeOS implementation tasks</h2></div><div id="projectTaskList" class="table-list"></div></article>
+        <article class="panel"><div class="panel-heading"><div><div class="eyebrow">PYTHON FINANCE CLI</div><h2>Linked learning and build tasks</h2></div></div><p class="builder-help">Lesson completion updates automatically. After you create or test each coding item on your computer, check it off here; this website cannot detect local files by itself.</p><div id="projectTaskList" class="table-list"></div></article>
       </section>
 
       <section class="page" id="view-settings">
@@ -191,7 +191,7 @@
 
   <dialog id="lessonDialog" class="modal">
     <form method="dialog" class="modal-head"><div><div class="eyebrow">LEARNING SESSION</div><h2 id="dialogTitle">Lesson</h2></div><button class="icon-button" aria-label="Close">✕</button></form>
-    <div class="modal-body"><p id="dialogDescription"></p><div class="lesson-checklist" id="dialogChecklist"></div><section class="lesson-resources"><h3>Study from these references</h3><div id="dialogResources"></div></section><section class="lesson-build"><div class="eyebrow">LEARN IT, BUILD IT</div><h3>LifeOS build milestone</h3><p id="dialogBuildStep"></p><button class="secondary-button" id="addBuildMilestone">Add milestone to build tracker</button></section><label class="field-label" for="sessionNote">Explain it in your own words: what clicked, and what is still unclear?</label><textarea id="sessionNote" rows="4" placeholder="A short reflection helps you check your understanding…"></textarea><div class="form-grid session-meta"><label>Time spent (minutes)<input type="number" id="sessionMinutes" min="1" max="600" value="60"></label><label>Session status<select id="sessionStatus"><option value="completed">Completed</option><option value="in_progress">Partially completed</option><option value="missed">Could not study</option></select></label></div></div>
+    <div class="modal-body"><p id="dialogDescription"></p><div class="lesson-checklist" id="dialogChecklist"></div><section class="lesson-resources"><h3>Study from these references</h3><div id="dialogResources"></div></section><section class="lesson-build"><div class="eyebrow">LEARN IT, BUILD IT</div><h3>LifeOS build milestone</h3><p id="dialogBuildStep"></p><p id="dialogBuildAvailability" class="build-availability"></p></section><label class="field-label" for="sessionNote">Explain it in your own words: what clicked, and what is still unclear?</label><textarea id="sessionNote" rows="4" placeholder="A short reflection helps you check your understanding…"></textarea><div class="form-grid session-meta"><label>Time spent (minutes)<input type="number" id="sessionMinutes" min="1" max="600" value="60"></label><label>Session status<select id="sessionStatus"><option value="completed">Completed</option><option value="in_progress">Partially completed</option><option value="missed">Could not study</option></select></label></div></div>
     <div class="modal-actions"><button class="secondary-button" id="dialogMove">Move to another day</button><button class="primary-button" id="saveSession">Save session</button></div>
   </dialog>
 

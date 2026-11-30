@@ -23,14 +23,15 @@ You can also open `index.html` directly, but a local web server is recommended f
 
 ## Features
 
-- **Overview:** learning progress, LifeOS build progress, next lesson, activity, and a browsable weekly calendar.
+- **Overview:** learning progress, LifeOS Builder progress, next lesson, activity, and a browsable weekly calendar.
 - **Learning path:** detailed Python foundations curriculum, study references, lesson status, reflections, and time tracking.
-- **LifeOS build progress:** project task board and lesson-linked implementation milestones.
+- **LifeOS Builder:** 20 Python lesson-linked Finance CLI milestones with small, checkable implementation steps. Completing a Python lesson automatically marks its learning milestone complete, adds 0.1% to Builder progress, and unlocks its coding checklist.
 - **Settings:** preferred study days, tentative Python target date, schedule extension, overdue lesson rebuild, planned breaks, cloud sync, and reminder settings.
 - **Flexible schedule:** new lessons are planned for Monday, Wednesday, and Friday by default. Choose other study days and apply them to unfinished lessons. No daily quota is required.
 - **Schedule changes:** extend unfinished lessons by a chosen number of days, or rebuild overdue lessons into future preferred study slots. Completed lessons are not moved by these schedule actions.
 - **Break planner:** choose a start date and duration. Breaks appear on the calendar and shift affected unfinished lessons; removing a break does not pull lessons back.
 - **Learn before building:** a lesson's linked LifeOS milestone becomes available only after marking the lesson complete.
+- The Builder cannot detect files created on your computer. After you implement a step (for example, creating `main.py`), check it off in the Builder; each lesson's progress and coding steps are tracked separately.
 - Responsive laptop and mobile layouts, JSON import/export, and optional browser notifications while the website is open.
 - Optional Google Sheets cloud sync and scheduled Gmail learning reminders using your own Apps Script deployment.
 
