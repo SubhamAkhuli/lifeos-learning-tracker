@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101827" />
+  <title>LifeOS Learning — Career Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="LifeOS Learning home">
+        <span class="brand-mark">L</span>
+        <span><strong>LifeOS</strong><small>LEARNING STUDIO</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="overview"><span>◫</span> Overview</button>
+        <button class="nav-item" data-view="roadmap"><span>▤</span> Learning path</button>
+        <button class="nav-item" data-view="project"><span>▣</span> LifeOS build progress</button>
+        <button class="nav-item" data-view="settings"><span>⚙</span> Settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="storage-card">
+          <span class="storage-icon">☁</span>
+          <strong>Your progress auto-saves</strong>
+          <p>Changes save in this browser automatically. Connect Google Sheets once per device to sync in the background.</p>
+          <button class="text-button" id="exportSide">Export backup ↗</button>
+        </div>
+        <div class="profile-row"><div class="avatar">S</div><div><strong>My learning space</strong><small>Personal workspace</small></div><span class="online-dot"></span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong id="breadcrumbTitle">Overview</strong></div>
+        <div class="top-actions">
+          <span class="today-label" id="todayLabel"></span>
+          <span class="sync-indicator" id="syncIndicator" role="status" aria-live="polite">Saved in this browser</span>
+          <button class="icon-button" id="reminderButton" title="Cloud sync and reminder settings" aria-label="Cloud sync and reminder settings">⚙</button>
+          <button class="avatar small-avatar" title="Personal workspace">S</button>
+        </div>
+      </header>
+
+      <section class="page active" id="view-overview">
+        <div class="welcome-row">
+          <div><div class="eyebrow">YOUR CAREER DEVELOPMENT SPACE</div><h1>Build skills. <span>Build your future.</span></h1><p class="subhead">A flexible learning system for becoming a Full-Stack AI Developer — at your own pace.</p></div>
+          <button class="primary-button" id="startToday">▶ <span>Start today's session</span></button>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Completed sessions</span><span class="stat-icon mint">✓</span></div><strong id="statCompleted">0</strong><small>Across all learning tracks</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Study hours</span><span class="stat-icon blue">◷</span></div><strong id="statHours">0.0</strong><small>Time you have invested</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Current backlog</span><span class="stat-icon amber">↻</span></div><strong id="statBacklog">0</strong><small>Lessons waiting to be rescheduled</small></article>
+          <article class="stat-card"><div class="stat-top"><span>LifeOS build progress</span><span class="stat-icon violet">▣</span></div><strong id="statBuildProgress">0%</strong><small id="statBuildTasks">Add tasks as you build LifeOS</small></article>
+        </div>
+
+        <article class="panel build-summary">
+          <div class="panel-heading">
+            <div><div class="eyebrow">LEARN IT, BUILD IT</div><h2>LifeOS AI implementation progress</h2></div>
+            <button class="text-button" data-goto="project">Open build tracker ↗</button>
+          </div>
+          <div class="build-summary-content">
+            <div class="build-progress-block">
+              <div class="build-progress-heading"><strong id="buildProgressPercent">0%</strong><span id="buildSummaryDescription">Add implementation tasks as you build the real LifeOS app.</span></div>
+              <div class="build-progress-track"><span id="buildProgressBar"></span></div>
+            </div>
+            <div class="build-counts">
+              <div><strong id="buildTasksDone">0</strong><span>Done</span></div>
+              <div><strong id="buildTasksInProgress">0</strong><span>In progress</span></div>
+              <div><strong id="buildTasksRemaining">0</strong><span>To do</span></div>
+            </div>
+          </div>
+        </article>
+
+        <div class="content-grid">
+          <div class="main-column">
+            <article class="panel focus-panel">
+              <div class="panel-heading"><div><div class="eyebrow">YOUR NEXT STEP</div><h2 id="focusTitle">Choose a learning session</h2></div><span class="status-pill neutral" id="focusStatus">Ready when you are</span></div>
+              <p id="focusDescription" class="focus-description">Start with your first available lesson. Your schedule can move when life gets busy — completed work is never lost.</p>
+              <div class="focus-meta"><span>◷ <b id="focusDuration">60 min</b></span><span>▤ <b id="focusTrack">Programming foundations</b></span><span>◎ Flexible schedule</span></div>
+              <div class="focus-actions"><button class="primary-button" id="focusStart">Open lesson</button><button class="secondary-button" id="focusSkip">Move to another day</button></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading"><div><div class="eyebrow">YOUR JOURNEY</div><h2>Learning path</h2></div><button class="text-button" data-goto="roadmap">Open learning path ↗</button></div>
+              <div id="stageList" class="stage-list"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading"><div><div class="eyebrow">RECENT ACTIVITY</div><h2>Keep your momentum</h2></div></div>
+              <div id="activityList" class="activity-list"><div class="empty-state">Your completed sessions and notes will appear here.</div></div>
+            </article>
+          </div>
+
+          <div class="side-column">
+            <article class="panel calendar-panel">
+              <div class="panel-heading">
+                <div><div class="eyebrow">CONSISTENCY, NOT PERFECTION</div><h2>This week</h2><small id="weekLabel" class="week-label"></small></div>
+                <div class="week-navigation"><button class="mini-button" id="weekPrevious" aria-label="Previous week">‹</button><span class="week-count" id="weekCount">0 / 6</span><button class="mini-button" id="weekNext" aria-label="Next week">›</button></div>
+              </div>
+              <div class="week-days" id="weekDays"></div>
+              <div class="week-footer"><span><i class="legend-dot done"></i> Completed</span><span><i class="legend-dot planned"></i> Planned</span><span><i class="legend-dot break"></i> Break</span></div>
+            </article>
+            <article class="panel reminder-panel">
+              <div class="reminder-title"><span class="reminder-symbol">◷</span><div><h3>Daily learning reminder</h3><p id="reminderSummary">Set a time that works for you.</p></div></div>
+              <label class="field-label" for="reminderTime">Reminder time</label>
+              <div class="inline-form"><input type="time" id="reminderTime" value="21:00"><button class="secondary-button compact" id="saveReminder">Save</button></div>
+              <p class="tiny-note">Browser alerts need this site open. Configure scheduled Gmail reminders in Settings → Cloud sync and reminders.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="view-roadmap">
+        <div class="page-heading"><div><div class="eyebrow">LEARN ONE CONCEPT AT A TIME</div><h1>Your learning path</h1><p class="subhead">Start with Python. Each lesson has focused topics and trusted study links. Learn it deeply first; its small LifeOS Finance build milestone unlocks after you complete the lesson.</p></div></div>
+        <article class="panel learning-intro">
+          <div class="learning-intro-icon">01</div>
+          <div><div class="eyebrow">CURRENT FOCUS · PYTHON FOUNDATIONS</div><h2>Learn Python by building a Finance CLI</h2><p>Begin with variables and input, then add transactions, categories, balance summaries, JSON saving and tests. The lesson's <strong>LifeOS build milestone</strong> turns each new concept into a small working feature.</p></div>
+        </article>
+        <div class="filter-row"><input id="roadmapSearch" type="search" placeholder="Search a topic or concept…"><select id="trackFilter"><option value="python" selected>Python foundations · start here</option><option value="all">All learning tracks</option></select><select id="statusFilter"><option value="all">All lesson statuses</option><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="backlog">Backlog</option></select></div>
+        <div id="roadmapList" class="roadmap-list"></div>
+      </section>
+
+      <section class="page" id="view-project">
+        <div class="page-heading"><div><div class="eyebrow">APPLY WHAT YOU HAVE LEARNED</div><h1>LifeOS build progress</h1><p class="subhead">Learn the concept first. When a lesson is complete, add its linked implementation milestone here and build it with your new skill.</p></div></div>
+        <div class="project-banner"><div><span class="eyebrow">MAIN PORTFOLIO PROJECT</span><h2>LifeOS AI</h2><p>A personal finance, productivity, learning and document assistant powered by applied AI.</p></div><div class="project-orb">✧</div></div>
+        <div id="projectModules" class="module-grid"></div>
+        <article class="panel form-panel"><h2>Add a project task</h2><form id="projectForm" class="form-grid"><label class="wide">Task<input id="projectTaskName" required placeholder="e.g. Create transaction model and validation"></label><label>Module<select id="projectTaskModule"><option>Finance</option><option>Savings & rewards</option><option>Shopping</option><option>AI assistant</option><option>Tasks & reminders</option><option>Learning manager</option><option>Document assistant</option><option>Engineering</option></select></label><label>Status<select id="projectTaskStatus"><option>To do</option><option>In progress</option><option>Done</option></select></label><button class="primary-button" type="submit">Add project task</button></form></article>
+        <article class="panel"><div class="panel-heading"><h2>LifeOS implementation tasks</h2></div><div id="projectTaskList" class="table-list"></div></article>
+      </section>
+
+      <section class="page" id="view-settings">
+        <div class="page-heading"><div><div class="eyebrow">YOUR SCHEDULE, YOUR PACE</div><h1>Learning settings</h1><p class="subhead">Choose the days you prefer, add breaks, and move unfinished lessons when work or life gets busy. Nothing changes completed lessons.</p></div></div>
+        <article class="panel schedule-settings">
+          <div class="panel-heading"><div><div class="eyebrow">LEARNING SCHEDULE</div><h2>Choose your usual study days</h2></div></div>
+          <p>New learning plans use Monday, Wednesday and Friday so study is not scheduled every day. Select any days that work for you, then apply them to unfinished lessons.</p>
+          <fieldset class="study-day-options">
+            <legend>Preferred study days</legend>
+            <label><input type="checkbox" data-study-day="1"> Mon</label>
+            <label><input type="checkbox" data-study-day="2"> Tue</label>
+            <label><input type="checkbox" data-study-day="3"> Wed</label>
+            <label><input type="checkbox" data-study-day="4"> Thu</label>
+            <label><input type="checkbox" data-study-day="5"> Fri</label>
+            <label><input type="checkbox" data-study-day="6"> Sat</label>
+            <label><input type="checkbox" data-study-day="0"> Sun</label>
+          </fieldset>
+          <p class="schedule-status" id="schedulePaceStatus" role="status"></p>
+          <button class="primary-button" id="applyStudyDays">Apply days to unfinished lessons</button>
+        </article>
+        <article class="panel weekly-goal-panel">
+          <div class="weekly-goal-copy"><div class="eyebrow">TENTATIVE TARGET · NOT A DEADLINE</div><h2>Python foundations</h2><p id="pythonGoalSummary">Choose a target date for this learning stage. Move it whenever life or work needs more time.</p></div>
+          <label class="goal-date-field" for="pythonTargetDate">Tentative target date<input type="date" id="pythonTargetDate"></label>
+        </article>
+        <article class="panel schedule-settings">
+          <div class="panel-heading"><div><div class="eyebrow">BEHIND OR NEED MORE TIME?</div><h2>Extend the unfinished schedule</h2></div></div>
+          <p>Shift all unfinished lessons forward by the number of days you choose. Your selected study days and planned breaks are respected; completed lessons never move.</p>
+          <div class="schedule-adjust-form"><label for="extendDays">Extend by days<input type="number" id="extendDays" min="1" max="90" value="2"></label><button class="secondary-button" id="extendSchedule">Extend schedule</button></div>
+          <button class="text-button rebuild-schedule" id="resetSchedule">↻ Rebuild overdue lessons using my preferred days</button>
+        </article>
+        <article class="panel break-planner">
+          <div class="panel-heading"><div><div class="eyebrow">REST IS PART OF THE PLAN</div><h2>Plan a learning break</h2></div></div>
+          <p>Choose the first day and how many days to pause. Break days show on the Overview calendar and unfinished lessons shift forward automatically.</p>
+          <form id="breakForm" class="break-form">
+            <label>First break day<input type="date" id="breakStartDate" required></label>
+            <label>Number of days<input type="number" id="breakDuration" min="1" max="30" value="2" required></label>
+            <button type="submit" class="secondary-button">Add break</button>
+          </form>
+          <div id="breakList" class="break-list"></div>
+          <p class="tiny-note">Removing a break clears its calendar marker; it does not pull lessons back to earlier dates.</p>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><div class="eyebrow">UPCOMING</div><h2>Your scheduled lessons</h2></div></div>
+          <div id="schedulePreview" class="table-list"></div>
+        </article>
+        <article class="panel cloud-settings-card">
+          <div class="panel-heading"><div><div class="eyebrow">BACKUP BETWEEN DEVICES</div><h2>Cloud sync and reminders</h2></div></div>
+          <p id="cloudSettingsSummary">Connect to Google Sheets once in each browser or device. The private token is kept in that browser and used automatically for saves.</p>
+          <button class="secondary-button" id="openCloudSettings">Manage cloud sync &amp; reminders</button>
+        </article>
+      </section>
+
+      <footer class="footer"><span>LifeOS Learning Studio</span><span>Progress over perfection · Your pace, your path</span><div class="footer-actions"><button class="text-button" id="exportButton">Export backup</button><label class="text-button import-label" for="importFile">Import backup</label><input type="file" id="importFile" accept="application/json" hidden></div></footer>
+    </main>
+  </div>
+
+  <dialog id="lessonDialog" class="modal">
+    <form method="dialog" class="modal-head"><div><div class="eyebrow">LEARNING SESSION</div><h2 id="dialogTitle">Lesson</h2></div><button class="icon-button" aria-label="Close">✕</button></form>
+    <div class="modal-body"><p id="dialogDescription"></p><div class="lesson-checklist" id="dialogChecklist"></div><section class="lesson-resources"><h3>Study from these references</h3><div id="dialogResources"></div></section><section class="lesson-build"><div class="eyebrow">LEARN IT, BUILD IT</div><h3>LifeOS build milestone</h3><p id="dialogBuildStep"></p><button class="secondary-button" id="addBuildMilestone">Add milestone to build tracker</button></section><label class="field-label" for="sessionNote">Explain it in your own words: what clicked, and what is still unclear?</label><textarea id="sessionNote" rows="4" placeholder="A short reflection helps you check your understanding…"></textarea><div class="form-grid session-meta"><label>Time spent (minutes)<input type="number" id="sessionMinutes" min="1" max="600" value="60"></label><label>Session status<select id="sessionStatus"><option value="completed">Completed</option><option value="in_progress">Partially completed</option><option value="missed">Could not study</option></select></label></div></div>
+    <div class="modal-actions"><button class="secondary-button" id="dialogMove">Move to another day</button><button class="primary-button" id="saveSession">Save session</button></div>
+  </dialog>
+
+  <dialog id="settingsDialog" class="modal small-modal">
+    <form method="dialog" class="modal-head"><div><div class="eyebrow">PREFERENCES</div><h2>Cloud sync &amp; reminders</h2></div><button class="icon-button">✕</button></form>
+    <div class="modal-body settings-content">
+      <p>Choose when you want to study. Browser notifications require this site to be open.</p>
+      <label class="field-label">Reminder time<input type="time" id="settingsTime" value="21:00"></label>
+      <label class="check-row"><input type="checkbox" id="notificationsEnabled"> Enable browser notifications</label>
+
+      <div class="settings-section">
+        <h3>Google Sheets cloud sync</h3>
+        <p>Connect once per device. After that, every change saves to Google Sheets automatically in the background—no repeated token entry or save button needed.</p>
+        <label class="field-label" for="appsScriptUrl">Apps Script web app URL</label>
+        <input type="url" id="appsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="url">
+        <label class="field-label" for="syncToken">Private sync token</label>
+        <input type="password" id="syncToken" autocomplete="off">
+        <div class="cloud-actions">
+          <button class="secondary-button" id="downloadCloud">Download once &amp; auto-sync</button>
+          <button class="primary-button" id="uploadCloud">Upload once &amp; auto-sync</button>
+        </div>
+        <button class="text-button disconnect-sync" id="disableCloudSync">Disable automatic sync</button>
+        <p class="sync-status" id="syncStatus" role="status" aria-live="polite">Not connected. Choose upload or download to start.</p>
+      </div>
+
+      <div class="settings-section">
+        <h3>Scheduled Gmail reminder</h3>
+        <label class="field-label" for="reminderEmail">Send reminder to</label>
+        <input type="email" id="reminderEmail" placeholder="you@example.com" autocomplete="email">
+        <label class="check-row"><input type="checkbox" id="emailRemindersEnabled"> Enable scheduled Gmail reminders</label>
+        <p class="tiny-note">Email delivery runs from your Apps Script account, approximately within 15 minutes of the selected time. The Apps Script project timezone controls delivery time.</p>
+      </div>
+    </div>
+    <div class="modal-actions"><button class="primary-button" id="saveSettings">Save preferences</button></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
