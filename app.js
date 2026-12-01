@@ -237,11 +237,13 @@ function getBuildProgressData(){
   const totalImplementation=buildSteps.length+custom.length;
   const completedImplementation=completedSteps+completedCustom;
   const lessonsCompleted=linked.filter(task=>task.status==="Done").length;
+  const completedItems=lessonsCompleted+completedImplementation;
+  const totalItems=linked.length+totalImplementation;
   const learningCredit=lessonsCompleted*0.1;
   const maxLearningCredit=linked.length*0.1;
   const implementationCredit=totalImplementation?completedImplementation/totalImplementation*(100-maxLearningCredit):0;
   const percent=Math.min(100,Math.round((learningCredit+implementationCredit)*10)/10);
-  return {percent,lessonsCompleted,completedSteps,totalSteps:buildSteps.length,remainingSteps:buildSteps.length-completedSteps,custom,totalImplementation,completedImplementation,remainingImplementation:totalImplementation-completedImplementation};
+  return {percent,lessonsCompleted,completedSteps,totalSteps:buildSteps.length,remainingSteps:buildSteps.length-completedSteps,custom,totalImplementation,completedImplementation,remainingImplementation:totalImplementation-completedImplementation,completedCustom,completedItems,totalItems};
 }
 function getBacklog(){return state.lessons.filter(l=>l.status!=="completed"&&l.scheduled<todayISO());}
 function nextLesson(){return state.lessons.filter(l=>l.status!=="completed").sort((a,b)=>a.scheduled.localeCompare(b.scheduled)||a.order-b.order)[0];}
@@ -267,6 +269,14 @@ function rescheduleAllUnfinished(){
   let cursor=todayISO();
   pending.forEach(lesson=>{lesson.scheduled=nextLearningDate(cursor);cursor=addDays(lesson.scheduled,1);});
   state.settings.schedulePaceApplied=true;
+}
+function rescheduleAfterLearningToday(){
+  const unfinished=state.lessons.filter(lesson=>lesson.status!=="completed").sort((a,b)=>a.order-b.order);
+  let cursor=addDays(todayISO(),1);
+  unfinished.forEach(lesson=>{
+    lesson.scheduled=nextLearningDate(cursor);
+    cursor=addDays(lesson.scheduled,1);
+  });
 }
 function extendUnfinishedSchedule(days){
   const pending=state.lessons.filter(lesson=>lesson.status!=="completed").sort((a,b)=>a.scheduled.localeCompare(b.scheduled)||a.order-b.order);
@@ -450,14 +460,17 @@ function renderOverview(){
   const projectPercent=buildProgress.percent;
   const percentLabel=Number.isInteger(projectPercent)?`${projectPercent}%`:`${projectPercent.toFixed(1)}%`;
   $("statBuildProgress").textContent=percentLabel;
-  $("statBuildTasks").textContent=`${buildProgress.completedSteps} of ${buildProgress.totalSteps} coding steps done · ${buildProgress.lessonsCompleted} Python lessons complete`;
+  $("statBuildTasks").textContent=`${buildProgress.completedItems} of ${buildProgress.totalItems} linked items done`;
   $("buildProgressPercent").textContent=percentLabel;
-  $("buildSummaryDescription").textContent=`${buildProgress.completedSteps} of ${buildProgress.totalSteps} coding steps done · ${buildProgress.lessonsCompleted} Python lessons learned.`;
+  $("buildSummaryDescription").textContent=`${buildProgress.completedItems} of ${buildProgress.totalItems} linked items complete · ${buildProgress.completedSteps} coding steps checked off.`;
   $("buildProgressBar").style.width=projectPercent+"%";
-  $("buildTasksDone").textContent=buildProgress.lessonsCompleted;
+  $("buildTasksDone").textContent=buildProgress.completedItems;
   $("buildTasksInProgress").textContent=buildProgress.completedImplementation;
-  $("buildTasksRemaining").textContent=buildProgress.remainingImplementation;
+  $("buildTasksRemaining").textContent=buildProgress.totalItems-buildProgress.completedItems;
   const next=nextLesson();
+  const completedToday=completed.some(lesson=>lesson.completedAt===todayISO());
+  $("startToday").disabled=!next;
+  $("startToday").querySelector("span").textContent=next?(completedToday?"Start next lesson":"Start today's session"):"Learning path complete";
   $("focusTitle").textContent=next?next.title:"All current lessons completed";
   $("focusDescription").textContent=next?next.description:"You have completed the current learning path. Review a lesson or add the next learning stage.";
   $("focusTrack").textContent=next?trackName(next.track):"Career development";
@@ -465,6 +478,7 @@ function renderOverview(){
   $("focusStatus").textContent=next?(next.scheduled<todayISO()?"In your backlog":next.scheduled===todayISO()?"Scheduled for today":"Next up"):"Milestone reached";
   $("focusStart").disabled=!next;
   $("focusStart").dataset.lesson=next?.id||"";
+  $("focusStart").textContent=completedToday?"Open next lesson":"Open lesson";
   $("focusSkip").disabled=!next;
   const stageHTML=TRACKS.map((t,i)=>{const all=state.lessons.filter(l=>l.track===t.id),done=all.filter(l=>l.status==="completed").length,pct=all.length?Math.round(done/all.length*100):0;return `<div class="stage-row"><div class="stage-number">${String(i+1).padStart(2,"0")}</div><div class="stage-copy"><strong>${t.name}</strong><small>${done} of ${all.length} learning sessions complete</small><div class="stage-progress"><span style="width:${pct}%"></span></div></div><div class="stage-percent">${pct}%</div></div>`}).join("");
   $("stageList").innerHTML=stageHTML;
@@ -511,7 +525,23 @@ function renderRoadmap(){
   const filtered=state.lessons.filter(l=>(track==="all"||l.track===track)&&(!q||(l.title+" "+l.description+" "+trackName(l.track)).toLowerCase().includes(q))&&(status==="all"||(status==="backlog"?l.status!=="completed"&&l.scheduled<todayISO():l.status===status)));
   const groups=TRACKS.map(t=>({track:t,lessons:filtered.filter(l=>l.track===t.id)})).filter(g=>g.lessons.length);
   $("roadmapList").innerHTML=groups.length?groups.map(g=>`<section class="roadmap-group"><div class="roadmap-group-head"><div><strong>${g.track.name}</strong><small class="track-description">${escapeHTML(g.track.desc)}</small></div><small>${g.lessons.filter(l=>l.status==="completed").length}/${g.lessons.length} complete</small></div>${g.lessons.map(l=>`<div class="lesson-row"><div class="lesson-index">${l.order}</div><div class="lesson-copy"><strong>${escapeHTML(l.title)}</strong><small>${prettyDate(l.scheduled)} · ${escapeHTML(l.description)}</small>${l.build?`<span class="lesson-milestone">Build next: ${escapeHTML(l.build)}</span>`:""}</div><div class="lesson-controls"><select class="mini-select" data-status="${l.id}"><option value="pending" ${l.status==="pending"?"selected":""}>Pending</option><option value="in_progress" ${l.status==="in_progress"?"selected":""}>In progress</option><option value="completed" ${l.status==="completed"?"selected":""}>Completed</option><option value="missed" ${l.status==="missed"?"selected":""}>Missed</option></select><button class="mini-button" data-open="${l.id}">Study</button></div></div>`).join("")}</section>`).join(""):`<div class="empty-state">No lessons match these filters.</div>`;
-  document.querySelectorAll("[data-status]").forEach(el=>el.addEventListener("change",()=>{const l=state.lessons.find(x=>x.id===el.dataset.status);if(!l)return;l.status=el.value;if(l.status==="completed"){l.completedAt=todayISO();l.minutes=l.minutes||60;state.activity.unshift({title:l.title,detail:"Marked completed",date:todayISO()});}else if(l.status==="missed"){l.scheduled=nextUnoccupiedLearningDate(addDays(todayISO(),1),l.id);}rescheduleBacklog();save();}));
+  document.querySelectorAll("[data-status]").forEach(el=>el.addEventListener("change",()=>{
+    const lesson=state.lessons.find(item=>item.id===el.dataset.status);
+    if(!lesson)return;
+    lesson.status=el.value;
+    if(lesson.status==="completed"){
+      lesson.completedAt=todayISO();
+      lesson.minutes=lesson.minutes||60;
+      state.activity.unshift({title:lesson.title,detail:"Marked completed",date:todayISO()});
+      rescheduleAfterLearningToday();
+    }else if(lesson.status==="missed"){
+      lesson.scheduled=nextUnoccupiedLearningDate(addDays(todayISO(),1),lesson.id);
+      rescheduleBacklog();
+    }else{
+      rescheduleBacklog();
+    }
+    save();
+  }));
   document.querySelectorAll("[data-open]").forEach(el=>el.addEventListener("click",()=>openLesson(el.dataset.open)));
 }
 function renderProject(){
@@ -569,7 +599,32 @@ function openLesson(id){
 $("focusStart").addEventListener("click",()=>{if($("focusStart").dataset.lesson)openLesson($("focusStart").dataset.lesson);});
 $("startToday").addEventListener("click",()=>{const n=nextLesson();if(n)openLesson(n.id);else toast("You have completed the current roadmap.");});
 $("focusSkip").addEventListener("click",()=>{const n=nextLesson();if(!n)return;n.scheduled=nextUnoccupiedLearningDate(addDays(todayISO(),1),n.id);rescheduleBacklog();save();toast("Lesson moved to your next available study day.");});
-$("saveSession").addEventListener("click",e=>{e.preventDefault();const l=state.lessons.find(x=>x.id===activeLessonId);if(!l)return;l.note=$("sessionNote").value.trim();l.minutes=Number($("sessionMinutes").value)||0;l.status=$("sessionStatus").value;if(l.status==="completed"){l.completedAt=todayISO();state.activity.unshift({title:l.title,detail:`Completed · ${l.minutes} minutes`,date:todayISO()});}else if(l.status==="missed"){l.scheduled=nextUnoccupiedLearningDate(addDays(todayISO(),1),l.id);l.minutes=0;}else{l.scheduled=todayISO();}rescheduleBacklog();$("lessonDialog").close();save();toast("Learning session saved.");});
+$("saveSession").addEventListener("click",e=>{
+  e.preventDefault();
+  const lesson=state.lessons.find(item=>item.id===activeLessonId);
+  if(!lesson)return;
+  const wasCompleted=lesson.status==="completed";
+  lesson.note=$("sessionNote").value.trim();
+  lesson.minutes=Number($("sessionMinutes").value)||0;
+  lesson.status=$("sessionStatus").value;
+  if(lesson.status==="completed"){
+    lesson.completedAt=todayISO();
+    if(!wasCompleted){
+      state.activity.unshift({title:lesson.title,detail:`Completed · ${lesson.minutes} minutes`,date:todayISO()});
+      rescheduleAfterLearningToday();
+    }
+  }else if(lesson.status==="missed"){
+    lesson.scheduled=nextUnoccupiedLearningDate(addDays(todayISO(),1),lesson.id);
+    lesson.minutes=0;
+    rescheduleBacklog();
+  }else{
+    lesson.scheduled=todayISO();
+    rescheduleBacklog();
+  }
+  $("lessonDialog").close();
+  save();
+  toast("Learning session saved. Your remaining lessons have been updated.");
+});
 $("dialogMove").addEventListener("click",()=>{const l=state.lessons.find(x=>x.id===activeLessonId);if(!l)return;l.scheduled=nextUnoccupiedLearningDate(addDays(todayISO(),1),l.id);l.status="pending";rescheduleBacklog();$("lessonDialog").close();save();toast("Lesson moved. Your completed work stays untouched.");});
 $("projectForm").addEventListener("submit",e=>{e.preventDefault();state.projectTasks.push({id:uid(),name:$("projectTaskName").value.trim(),module:$("projectTaskModule").value,status:$("projectTaskStatus").value});e.target.reset();save();toast("Project task added.");});
 function saveReminder(){state.settings.reminderTime=$("reminderTime").value||"21:00";save();toast("Reminder preference saved.");if(state.settings.emailReminders)syncGmailReminderFromDashboard();}

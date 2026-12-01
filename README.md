@@ -26,6 +26,7 @@ You can also open `index.html` directly, but a local web server is recommended f
 - **Overview:** learning progress, LifeOS Builder progress, next lesson, activity, and a browsable weekly calendar.
 - **Learning path:** detailed Python foundations curriculum, study references, lesson status, reflections, and time tracking.
 - **LifeOS Builder:** 20 Python lesson-linked Finance CLI milestones with small, checkable implementation steps. Completing a Python lesson automatically marks its learning milestone complete, adds 0.1% to Builder progress, and unlocks its coding checklist.
+- Completing lessons early automatically rebuilds the remaining lesson dates from the next preferred study day. The Overview button changes to **Start next lesson** after completing a lesson that day.
 - **Settings:** preferred study days, tentative Python target date, schedule extension, overdue lesson rebuild, planned breaks, cloud sync, and reminder settings.
 - **Flexible schedule:** new lessons are planned for Monday, Wednesday, and Friday by default. Choose other study days and apply them to unfinished lessons. No daily quota is required.
 - **Schedule changes:** extend unfinished lessons by a chosen number of days, or rebuild overdue lessons into future preferred study slots. Completed lessons are not moved by these schedule actions.
